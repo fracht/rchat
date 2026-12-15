@@ -1,5 +1,12 @@
 # @rchat/server
 
+## 0.13.1
+
+### Patch Changes
+
+-   RoomManager.unsafeBroadcast now caches the passed participants, so sockets connecting later no longer fetch participants of that room with their own connection info
+    -   @rchat/shared@0.13.1
+
 ## 0.13.0
 
 ### Minor Changes

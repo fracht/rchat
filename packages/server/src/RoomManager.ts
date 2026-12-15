@@ -136,14 +136,16 @@ export class RoomManager<TMessageType> {
 	 * participate in this room, thus, this function is unsafe. You should use it very carefully.
 	 *
 	 * @param roomIdentifier Unique identifier of room
-	 * @param participants User identifier list, who participate in specified room. Warning - this parameter is
-	 * required, but it is not guaranteed that all people specified in it will actually participate in room. If you need
-	 * to guarantee participant list, call `RoomManager.invalidateRoomParticipants` before calling this function.
+	 * @param participants User identifier list, who participate in specified room. This list replaces the cached
+	 * participants of the room, so sockets connecting later are checked against it instead of calling
+	 * `fetchParticipants` with their own connection info.
 	 *
 	 * @returns Broadcast channel
 	 */
 	public unsafeBroadcast = async (roomIdentifier: string, participants: Set<string>) => {
 		const socketIORoom = RoomManager.getSocketIORoomIdentifier(roomIdentifier);
+		this.roomParticipants.set(roomIdentifier, participants);
+
 		if (!this.activeRooms.get(socketIORoom)) {
 			await this.unsafePreheatRoom(roomIdentifier, participants);
 		}
